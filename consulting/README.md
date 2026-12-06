@@ -17,7 +17,7 @@ My consulting areas include but are not limited to:
 
 -   :material-speedometer: **[Developer Productivity](./developer-productivity.md)**
 
-    Improve automation, developer tools, CI/CD, observability, AI-assisted workflows, and InnerSource.
+    Improve SDLC, CI/CD, observability, automation, developer tools, AI-assisted workflows, and InnerSource.
 
 -   :material-brain: **[Applied AI](./ai.md)**
 

@@ -17,7 +17,7 @@ Mes domaines d’intervention comprennent, sans s’y limiter :
 
 -   :material-speedometer: **[Productivité des développeurs](./developer-productivity.md)**
 
-    Améliorer l'automatisation, les outils pour développeurs, la CI/CD, l'observabilité,
+    Améliorer l'automatisation, le SDLC, les outils pour développeurs, la CI/CD, l'observabilité,
     les flux de travail assistés par l'IA et l'InnerSource.
 
 -   :material-brain: **[IA appliquée](./ai.md)**

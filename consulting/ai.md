@@ -21,8 +21,8 @@ My preferred areas:
 
 - AI strategy and developer experience for DevTools companies
 - Integration of AI with CI/CD, build systems, code quality, and engineering analytics
-- AI-assisted documentation retrival and writing productivity, for humans and agents
-- Developer environments optimized for agens and AI-assisted development
+- AI-assisted documentation retrieval and writing productivity, for humans and agents
+- Developer environments optimized for agents and AI-assisted development
 - Adoption and tuning of coding agents for projects, including MCP and skill development
 
 !!! quote "Reference - AI-assisted Developer Productivity at BIS Innovation Hub"
