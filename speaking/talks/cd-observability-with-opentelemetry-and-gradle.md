@@ -1,6 +1,6 @@
 ---
 title: "Modern Java app CI/CD observability with OTel and Quarkus"
-description: "Making CI/CD pipelines observable with OpenTelemetry, shown on a Quarkus Java app."
+description: "Making CI/CD pipelines observable with OpenTelemetry, shown on a Java app, with Quarkus and Gradle Build Tool."
 layout: talk
 template: talk.html
 category: talks
@@ -26,7 +26,15 @@ references:
     url: "https://speakerdeck.com/onenashev/cd-observability-with-opentelemetry-and-gradle"
   - name: "Sessionize abstract"
     url: "https://sessionize.com/s/onenashev/modern-java-app-cicd-observability-with-otel-quark/91831"
-presented: []
+  - name: "KCD Austria slides"
+    url: "https://speakerdeck.com/onenashev/modern-011y-with-gradle-and-quarkus"
+presented:
+  - event: "KubeCon | CloudNativeCon EU"
+    year: 2024
+    note: "lightning"
+  - event: "KCD Austria"
+    year: 2024
+    note: "full talk"
 ---
 
 Well-functioning continuous integration, delivery, and deployment pipelines are
