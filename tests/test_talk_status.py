@@ -113,6 +113,39 @@ class TalkStatusTests(unittest.TestCase):
         self.assertIn("## First", output)
         self.assertNotIn("## Second", output)
 
+    def test_list_header_level_defaults_to_two_and_can_be_configured(self):
+        self.categories.write_text(
+            "- name: Default level\n  tags: [testing]\n"
+            "- name: Custom level\n  tags: [custom]\n",
+            encoding="utf-8",
+        )
+        self.write_item(self.talks, "first", "First", tag="testing")
+        self.write_item(self.talks, "second", "Second", tag="custom")
+        default_output = self.env.talks_list()
+        custom_output = self.env.talks_list(header_level=3)
+        self.assertIn("## Default level", default_output)
+        self.assertIn("## Custom level", default_output)
+        self.assertIn("### Default level", custom_output)
+        self.assertIn("### Custom level", custom_output)
+
+    def test_invalid_list_header_level_fails(self):
+        for value in (0, 7, "3", True):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(ValueError, "header_level must be an integer from 1 to 6"):
+                    self.env.talks_list(header_level=value)
+
+    def test_workshops_accept_list_header_level(self):
+        self.workshop_categories.write_text(
+            "- name: First\n  tags: [testing]\n"
+            "- name: Second\n  tags: [other]\n",
+            encoding="utf-8",
+        )
+        self.write_item(self.workshops, "first", "First workshop", tag="testing")
+        self.write_item(self.workshops, "second", "Second workshop", tag="other")
+        output = self.env.workshops_list(header_level=4)
+        self.assertIn("#### First", output)
+        self.assertIn("#### Second", output)
+
     def test_invalid_status_fails_with_path(self):
         self.write_item(self.talks, "invalid", "Invalid", "colapsed")
         with self.assertRaisesRegex(ValueError, "invalid.md: invalid talk status 'colapsed'"):

@@ -184,7 +184,9 @@ def _render_list(items, base, site_url):
     return rendered
 
 
-def _categorized_list(directory, categories_file, other_name, site_url):
+def _categorized_list(directory, categories_file, other_name, site_url, header_level=2):
+    if type(header_level) is not int or not 1 <= header_level <= 6:
+        raise ValueError("header_level must be an integer from 1 to 6")
     items = _load(directory)
     categories = yaml.safe_load(categories_file.read_text(encoding="utf-8")) or []
     matching_categories = sorted(categories, key=lambda category: category.get("match_priority", 0), reverse=True)
@@ -204,7 +206,7 @@ def _categorized_list(directory, categories_file, other_name, site_url):
         section_items = buckets[category["name"]]
         if not section_items:
             continue
-        section = f"## {category['name']}\n\n"
+        section = f"{'#' * header_level} {category['name']}\n\n"
         if category.get("note"):
             section += f"> {category['note']}\n\n"
         section += _render_list(section_items, directory, site_url)
@@ -214,9 +216,15 @@ def _categorized_list(directory, categories_file, other_name, site_url):
 
 def define_env(env):
     @env.macro
-    def workshops_list():
-        return _categorized_list(WORKSHOPS_DIR, WORKSHOP_CATEGORIES_FILE, "Other workshops", env.conf.get("site_url"))
+    def workshops_list(header_level=2):
+        return _categorized_list(
+            WORKSHOPS_DIR, WORKSHOP_CATEGORIES_FILE, "Other workshops",
+            env.conf.get("site_url"), header_level,
+        )
 
     @env.macro
-    def talks_list():
-        return _categorized_list(TALKS_DIR, CATEGORIES_FILE, "Other talks", env.conf.get("site_url"))
+    def talks_list(header_level=2):
+        return _categorized_list(
+            TALKS_DIR, CATEGORIES_FILE, "Other talks",
+            env.conf.get("site_url"), header_level,
+        )

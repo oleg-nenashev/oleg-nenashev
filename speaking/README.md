@@ -3,6 +3,9 @@ title: Oleg Nenashev - Public Speaking
 description: >
     I speak about open source projects, community building, Java, Developer tools,
     observability and developer productivity.
+template: talk.html
+talk_list: true
+ogImage: https://oleg.swiss/images/gallery/2023_devoxx_be.jpg
 social:
     cards_layout: default/only/image
     cards_layout_options:
@@ -11,30 +14,39 @@ social:
 
 # Public Speaking
 
-I am a CNCF/CDF ambassador and a Testcontainers champion.
+<img align="right" width="356" src="../images/gallery/2023_devoxx_be.jpg" alt="Presentation at Devoxx Belgium 2023">
+
+I am a CNCF ambassador and a Testcontainers champion.
 I spoke at conferences including Kubecon / CloudNativeCon, Devoxx, cdCon, Community over Code, JavaPoint,
 DevopsDays, Jenkins World, DevRelCon, Heisenbug, FOSS Backstage,
 and many meetups across the world.
 
 My topics include whatever open source developer tools CI/CD and observability, Jenkins, Testcontainers, WireMock, Java and developer tools, open hardware and open source community management.
-I am a CNCF/CDF ambassador and a Testcontainers champion.
+I also do [trainings and workshop](./workshops.md).
 
 **Quick links:**
 [My Sessionize](https://sessionize.com/onenashev) |
 [My Speaker Deck](https://speakerdeck.com/onenashev) |
 [More links](https://linktr.ee/onenashev)
 
-## My Talks and Publications
+## My talks
 
-See [this page](./talks.md) for the list of the key talks.
+{{ talks_list(header_level=3) }}
 
-![Presentation at Jenkins World](../images/gallery/2017_jenkins_world_2.jpeg)
 
-## Speaker Profile
+## Video Recordings
 
-See the speaker profile [here](./profile.md).
+Not all sessions are listed here.
+The recording playlists are available here:
 
-![Presentation at Devoxx BE](../images/gallery/2023_devoxx_be.jpg)
+- [My Talks in English](https://www.youtube.com/playlist?list=PLjeqY6So152Cq2MAiiJkzHC5hfrxDiSgF)
+- [My Talks in Russian](https://www.youtube.com/playlist?list=PLjeqY6So152BJ4JCmsHEXiDt5FGidVVaE)
+- [My Talks in French](https://www.youtube.com/playlist?list=PLjeqY6So152BomQwr7QPXXNA8420w_Nms)
+
+## More info
+
+- Speaker profile [here](./profile.md).
+- [Workshops](./workshops.md)
 
 ## Invite Me as a Speaker
 

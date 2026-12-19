@@ -23,25 +23,23 @@ nav:
     - Oleg in Open Source: open-source/README.md
     - My Projects: open-source/projects/README.md
     - My Organizations: open-source/organizations/README.md
+    - Community Building: work/community-building.md
     - Mentorship: open-source/mentorship/README.md
     - Google Summer of Code: open-source/mentorship/gsoc.md
   - Consulting:
     - Summary: consulting/README.md
     - Developer Productivity: consulting/developer-productivity.md
-    - Applied AI: consulting/ai.md
+    - Applied AI: con§sulting/ai.md
     - Community Building: consulting/community-building.md
     - Developer Relations: consulting/developer-relations.md
     - Jenkins Consulting: consulting/jenkins.md
-  - Speaking & DevRel:
-    - Community Building: work/community-building.md
-    - Public speaking:
-      - Overview: speaking/README.md
-      - My talks: speaking/talks.md
-      - Workshops and Tutorials: speaking/workshops.md
-      - Podcasts and Interviews: speaking/audio.md
-      - Extras:
-        - Speaker profile: speaking/profile.md
-        - Invite me as a speaker: speaking/invite-me.md
+  - Speaking:
+    - My talks: speaking/README.md
+    - Workshops and Tutorials: speaking/workshops.md
+    - Podcasts and Interviews: speaking/audio.md
+    - Extras:
+      - Speaker profile: speaking/profile.md
+      - Invite me as a speaker: speaking/invite-me.md
     - My publications: work/publications.md
   - About:
     - Contacts: contacts.md
@@ -97,6 +95,7 @@ plugins:
       redirect_maps:
         'job/README.md': "work/README.md"
         'speaking/publications.md': "work/publications.md"
+        'speaking/talks.md': "speaking/README.md"
         "blog/README.md": "work/publications.md"
         'cv.md': 'work/cv.md'
         'resume.md': 'work/cv.md'

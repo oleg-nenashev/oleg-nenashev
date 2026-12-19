@@ -71,7 +71,11 @@ The lists use the tag-based categories in [talk-categories.yml](speaking/talk-ca
 and [workshop-categories.yml](speaking/workshop-categories.yml), respectively.
 Each item appears in the matching category with the highest `match_priority`;
 ties use the order in the YAML file. Unmatched items appear under **Other talks**
-or **Other workshops**. Empty categories are omitted.
+or **Other workshops**. Empty categories are omitted. Pass `header_level` to
+`talks_list()` or `workshops_list()` to set the heading level for all categories
+in that list; it defaults to `2` (`h2`) and accepts integers from 1 to 6. For
+example, call `talks_list(header_level=3)` to render all talk categories
+as `h3` headings.
 
 On the talks and workshops lists, select multiple tags and open **+** to choose
 **All (AND)** or **Any (OR)**. The selection is shareable using repeated
