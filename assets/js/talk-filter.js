@@ -29,10 +29,10 @@
       }
     });
 
-    var bar = document.createElement("div");
-    bar.className = "talk-filter";
-    var title = document.querySelector(".md-content h1");
-    title.parentNode.insertBefore(bar, title.nextSibling);
+    //var bar = document.createElement("div");
+    //bar.className = "talk-filter";
+    //var title = document.querySelector(".md-content h1");
+    //title.parentNode.insertBefore(bar, title.nextSibling);
 
     var cloud = document.querySelector(".talk-tag-cloud");
     var toggle = cloud.querySelector(".talk-tags-toggle");
@@ -58,11 +58,11 @@
     });
     label.appendChild(modeSelect);
     cloud.insertBefore(label, toggle.nextSibling);
-    var summary = document.createElement("span");
-    summary.setAttribute("aria-live", "polite");
-    bar.appendChild(summary);
-    var clear = document.createElement("a");
-    clear.textContent = "Show all talks";
+    //var summary = document.createElement("span");
+    //summary.setAttribute("aria-live", "polite");
+    //bar.appendChild(summary);
+    //var clear = document.createElement("a");
+    //clear.textContent = "Show all talks";
     bar.appendChild(clear);
 
     function currentFilter() {
@@ -142,9 +142,9 @@
       });
 
       modeSelect.value = filter.mode;
-      summary.textContent = tags.length
-        ? "Showing talks tagged " + tags.join(filter.mode === "any" ? " OR " : " AND ") + " \u00b7 "
-        : "Select tags below to add or remove filters. ";
+      //summary.textContent = tags.length
+      //  ? "Showing talks tagged " + tags.join(filter.mode === "any" ? " OR " : " AND ") + " \u00b7 "
+      //  : "Select tags below to add or remove filters. ";
       clear.hidden = !tags.length;
       clear.href = filterUrl([], "all");
       if (Array.prototype.some.call(
