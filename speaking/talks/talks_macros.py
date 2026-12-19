@@ -2,7 +2,7 @@
 
 import html
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 import markdown
 import yaml
@@ -83,10 +83,11 @@ def _tag_cloud(items):
     return f'<p class="talk-tags talk-tag-cloud"><span class="talk-tags-label">Browse by tag:</span>{tags}</p>\n\n'
 
 
-def _render_item(path, meta, base, site_url=""):
+def _render_item(path, meta, base, site_url="", list_url=""):
     title = html.escape(meta["title"])
     rel = path.relative_to(base).with_suffix("")
     slug = "/".join(quote(part) for part in rel.parts)
+    item_url = html.escape(f"{list_url.rstrip('/')}/{slug}/", quote=True)
     dialog_id = "talk-" + "-".join(rel.parts)
     markers = ""
     if meta.get("type") == "workshop":
@@ -114,7 +115,7 @@ def _render_item(path, meta, base, site_url=""):
     )
     image_url = html.escape(image, quote=True) if image else ""
     thumb = (
-        f'<a class="talk-thumb" href="{slug}/" tabindex="-1" aria-hidden="true">'
+        f'<a class="talk-thumb" href="{item_url}" tabindex="-1" aria-hidden="true">'
         f'<img loading="lazy" alt="" src="{image_url}"></a>'
         if image
         else ""
@@ -123,7 +124,7 @@ def _render_item(path, meta, base, site_url=""):
         f'<p class="talk-dialog-links">{"".join(links)}</p>' if links else ""
     )
     dialog_image = (
-        f'<a class="talk-dialog-image" href="{slug}/"><img loading="lazy" alt="{title}" '
+        f'<a class="talk-dialog-image" href="{item_url}"><img loading="lazy" alt="{title}" '
         f'src="{image_url}"></a>'
         if image
         else ""
@@ -139,7 +140,7 @@ def _render_item(path, meta, base, site_url=""):
         f"{thumb}"
         f'<button type="button" class="talk-details" data-talk-dialog="{dialog_id}" '
         f'aria-label="Show details: {title}" title="Show details">+</button>'
-        f'<a href="{slug}/">{title}</a>{markers}<br>'
+        f'<a href="{item_url}">{title}</a>{markers}<br>'
         f"{desc_html}"
         f'<span class="talk-tags"><span class="talk-tags-label">Tags:</span>{tags}</span>'
         f'<dialog class="talk-dialog" id="{dialog_id}" aria-labelledby="{dialog_id}-title">'
@@ -149,7 +150,7 @@ def _render_item(path, meta, base, site_url=""):
         f'<div class="talk-dialog-abstract">{_abstract_html(path)}</div>'
         f'<p class="talk-tags"><span class="talk-tags-label">Tags:</span>{tags}</p>'
         '<p class="talk-dialog-actions">'
-        f'<a class="talk-badge talk-badge--primary" href="{slug}/">Learn more</a> '
+        f'<a class="talk-badge talk-badge--primary" href="{item_url}">Learn more</a> '
         '<button type="button" class="talk-badge talk-dialog-close">Close</button></p>'
         "</dialog></li>"
     )
@@ -172,9 +173,9 @@ def _load(directory):
     return items
 
 
-def _render_list(items, base, site_url):
+def _render_list(items, base, site_url, list_url):
     rendered = '<ul class="talk-list">' + "".join(
-        _render_item(path, meta, base, site_url) for path, meta in items
+        _render_item(path, meta, base, site_url, list_url) for path, meta in items
     ) + "</ul>\n"
     if any(meta.get("status") == "collapsed" for _, meta in items):
         rendered += (
@@ -184,7 +185,7 @@ def _render_list(items, base, site_url):
     return rendered
 
 
-def _categorized_list(directory, categories_file, other_name, site_url, header_level=2):
+def _categorized_list(directory, categories_file, other_name, site_url, list_url, header_level=2):
     if type(header_level) is not int or not 1 <= header_level <= 6:
         raise ValueError("header_level must be an integer from 1 to 6")
     items = _load(directory)
@@ -209,22 +210,32 @@ def _categorized_list(directory, categories_file, other_name, site_url, header_l
         section = f"{'#' * header_level} {category['name']}\n\n"
         if category.get("note"):
             section += f"> {category['note']}\n\n"
-        section += _render_list(section_items, directory, site_url)
+        section += _render_list(section_items, directory, site_url, list_url)
         out.append(section)
     return "\n".join(out)
 
 
 def define_env(env):
+    def list_url(directory):
+        docs_dir = Path(env.conf["docs_dir"]).resolve()
+        relative = directory.resolve().relative_to(docs_dir)
+        parts = [urlsplit(env.conf.get("site_url") or "").path.rstrip("/")]
+        i18n = env.conf["plugins"].get("i18n")
+        if i18n and i18n.current_language != i18n.default_language:
+            parts.append(quote(i18n.current_language, safe=""))
+        parts.extend(quote(part, safe="") for part in relative.parts)
+        return "/" + "/".join(part.strip("/") for part in parts if part.strip("/"))
+
     @env.macro
     def workshops_list(header_level=2):
         return _categorized_list(
             WORKSHOPS_DIR, WORKSHOP_CATEGORIES_FILE, "Other workshops",
-            env.conf.get("site_url"), header_level,
+            env.conf.get("site_url"), list_url(WORKSHOPS_DIR), header_level,
         )
 
     @env.macro
     def talks_list(header_level=2):
         return _categorized_list(
             TALKS_DIR, CATEGORIES_FILE, "Other talks",
-            env.conf.get("site_url"), header_level,
+            env.conf.get("site_url"), list_url(TALKS_DIR), header_level,
         )

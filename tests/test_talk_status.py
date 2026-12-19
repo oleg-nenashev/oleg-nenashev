@@ -1,6 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import markdown
@@ -9,8 +10,6 @@ from speaking.talks import talks_macros
 
 
 class MacroEnvironment:
-    conf = {"site_url": "https://example.com/site/"}
-
     def macro(self, function):
         setattr(self, function.__name__, function)
         return function
@@ -41,6 +40,11 @@ class TalkStatusTests(unittest.TestCase):
             patcher.start()
             self.addCleanup(patcher.stop)
         self.env = MacroEnvironment()
+        self.env.conf = {
+            "site_url": "https://example.com/site/",
+            "docs_dir": str(self.root),
+            "plugins": {},
+        }
         talks_macros.define_env(self.env)
 
     def write_item(self, directory, filename, title, status=None, tag="testing"):
@@ -150,6 +154,33 @@ class TalkStatusTests(unittest.TestCase):
         self.write_item(self.talks, "invalid", "Invalid", "colapsed")
         with self.assertRaisesRegex(ValueError, "invalid.md: invalid talk status 'colapsed'"):
             self.env.talks_list()
+
+    def test_listing_item_links_use_site_root_for_talks_and_workshops(self):
+        nested = self.talks / "nested folder"
+        nested.mkdir()
+        self.write_item(nested, "my talk", "Talk")
+        self.write_item(self.workshops, "workshop", "Workshop")
+        talk = self.talks / "nested folder" / "my talk.md"
+        talk.write_text(talk.read_text(encoding="utf-8").replace(
+            "tag: [testing]", "tag: [testing]\nspeakerdeckId: deck"
+        ), encoding="utf-8")
+        for output, url, count in (
+            (self.env.talks_list(), "/site/talks/nested%20folder/my%20talk/", 4),
+            (self.env.workshops_list(), "/site/workshops/workshop/", 2),
+        ):
+            self.assertEqual(output.count(f'href="{url}"'), count)
+
+    def test_localized_listing_item_links_include_language_prefix(self):
+        self.env.conf["plugins"]["i18n"] = SimpleNamespace(
+            current_language="fr", default_language="en",
+        )
+        self.write_item(self.talks, "item", "Talk")
+        self.assertIn('href="/site/fr/talks/item/"', self.env.talks_list())
+
+    def test_listing_links_do_not_require_site_url(self):
+        self.env.conf["site_url"] = None
+        self.write_item(self.talks, "item", "Talk")
+        self.assertIn('href="/talks/item/"', self.env.talks_list())
 
     def test_no_more_button_when_nothing_collapsed(self):
         self.write_item(self.talks, "normal", "Normal")

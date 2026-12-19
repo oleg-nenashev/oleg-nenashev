@@ -79,7 +79,7 @@ Big fan of InnerSource and DevOps culture.
 
 [:octicons-arrow-right-24: Community building](./work/community-building.md)
 [:octicons-arrow-right-24: My FOSS organizations](./open-source/organizations/README.md)
-[:octicons-arrow-right-24: Advocacy and Public speaking](./speaking/README.md)
+[:octicons-arrow-right-24: Public speaking](./speaking/README.md)
 
 </div>
 <div class="hat-details-panel" data-hat="2" markdown="1">
