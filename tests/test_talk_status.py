@@ -9,6 +9,8 @@ from speaking.talks import talks_macros
 
 
 class MacroEnvironment:
+    conf = {"site_url": "https://example.com/site/"}
+
     def macro(self, function):
         setattr(self, function.__name__, function)
         return function
@@ -125,7 +127,7 @@ class TalkStatusTests(unittest.TestCase):
         path = self.talks / "item.md"
         image = 'https://example.com/image.jpg?a=1&b=2'
         output = talks_macros._render_item(
-            path, {"title": "Talk", "speakerdeckId": "deck", "ogImage": image}, self.talks
+            path, {"title": "Talk", "speakerdeckId": "deck", "speakerdeckSlide": 2, "ogImage": image}, self.talks
         )
         self.assertEqual(output.count('src="https://example.com/image.jpg?a=1&amp;b=2"'), 2)
         self.assertNotIn("files.speakerdeck.com", output)
@@ -152,6 +154,44 @@ class TalkStatusTests(unittest.TestCase):
         )
         self.assertIn("has-thumb", output)
         self.assertEqual(output.count('src="https://example.com/image.png"'), 2)
+
+    def test_selected_slide_in_list_and_dialog(self):
+        self.write_item(self.talks, "item", "Talk")
+        path = self.talks / "item.md"
+        output = talks_macros._render_item(
+            path, {"title": "Talk", "speakerdeckId": ["first", "second"], "headerImage": {"speakerdeckSlide": 2}}, self.talks
+        )
+        self.assertEqual(output.count("https://files.speakerdeck.com/presentations/first/slide_1.jpg"), 2)
+
+    def test_header_image_path_overrides_legacy_and_slide(self):
+        self.write_item(self.talks, "item", "Talk")
+        output = talks_macros._render_item(
+            self.talks / "item.md",
+            {"title": "Talk", "speakerdeckId": "deck", "ogImage": "https://example.com/old.png",
+             "headerImage": {"path": "/images/new.png", "speakerdeckSlide": 2}},
+            self.talks, "https://example.com/site/",
+        )
+        self.assertEqual(output.count('src="https://example.com/site/images/new.png"'), 2)
+        self.assertNotIn("old.png", output)
+        self.assertNotIn("files.speakerdeck.com", output)
+
+    def test_header_image_path_uses_site_url_in_workshop_listing(self):
+        (self.workshops / "item.md").write_text(
+            "---\ntitle: Workshop\nheaderImage:\n  path: images/custom.png\n---\nAbstract\n",
+            encoding="utf-8",
+        )
+        output = self.env.workshops_list()
+        self.assertEqual(output.count('src="https://example.com/site/images/custom.png"'), 2)
+
+    def test_invalid_speakerdeck_slide_fails(self):
+        self.write_item(self.talks, "item", "Talk")
+        path = self.talks / "item.md"
+        for value in (0, -1, "2", True, None):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(ValueError, r"item.md: headerImage\.speakerdeckSlide must be a positive integer"):
+                    talks_macros._render_item(
+                        path, {"title": "Talk", "speakerdeckId": "deck", "headerImage": {"speakerdeckSlide": value}}, self.talks
+                    )
 
 
 if __name__ == "__main__":

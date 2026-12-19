@@ -3,7 +3,8 @@
 {% block analytics %}
   {{ super() }}
   {# Replace generated social card tags when a custom or Speaker Deck image is available. #}
-  {% if (page.meta.speakerdeckId or page.meta.ogImage) and page.meta.meta %}
+  {% set header = page.meta.headerImage if page.meta.headerImage is mapping else {} %}
+  {% if (page.meta.speakerdeckId or page.meta.ogImage or header.path) and page.meta.meta %}
     {% set kept = [] %}
     {% for tag in page.meta.meta %}
       {% if not ((tag.property or tag.name or "").startswith(("og:", "twitter:"))) %}{% set _ = kept.append(tag) %}{% endif %}
@@ -15,12 +16,19 @@
 {% block extrahead %}
   {{ super() }}
   <link rel="stylesheet" href="{{ 'assets/css/talks.css' | url }}">
-  {% if (page.meta.speakerdeckId or page.meta.ogImage) %}
-    {% if page.meta.ogImage %}
-      {% set og_image = page.meta.ogImage %}
+  {% set header = page.meta.headerImage if page.meta.headerImage is mapping else {} %}
+  {% set image_path = header.path or page.meta.ogImage %}
+  {% if (page.meta.speakerdeckId or image_path) %}
+    {% if image_path %}
+      {% if header.path and not image_path.startswith(("https://", "http://")) %}
+        {% set og_image = config.site_url.rstrip("/") ~ "/" ~ image_path.lstrip("/") %}
+      {% else %}
+        {% set og_image = image_path %}
+      {% endif %}
     {% else %}
       {% set deck = page.meta.speakerdeckId if page.meta.speakerdeckId is string else page.meta.speakerdeckId[0] %}
-      {% set og_image = "https://files.speakerdeck.com/presentations/" ~ deck ~ "/slide_0.jpg" %}
+      {% set slide = header.speakerdeckSlide | default(page.meta.speakerdeckSlide | default(1)) %}
+      {% set og_image = "https://files.speakerdeck.com/presentations/" ~ deck ~ "/slide_" ~ (slide - 1) ~ ".jpg" %}
     {% endif %}
     <meta property="og:type" content="article">
     <meta property="og:title" content="{{ page.title | e }}">

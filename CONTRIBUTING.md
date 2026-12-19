@@ -38,10 +38,21 @@ Forks and contributions are welcome!
 Use `presented` for events where a talk was delivered and `cancelled` for cancelled appearances.
 Both fields accept a list of events with `event`, `year`, `month`, `url`, `location`, and `note` as applicable.
 
-Set `ogImage` to an absolute image URL to use a custom Open Graph and Twitter
-preview image for a talk or workshop. It also appears in the listing and details
-popup. When both `ogImage` and `speakerdeckId` are set, `ogImage` takes precedence;
-otherwise the first Speaker Deck slide is used when available.
+Configure the Open Graph and Twitter preview image for a talk or workshop under
+`headerImage`. The same image appears in the listing and details popup.
+
+```yaml
+headerImage:
+  speakerdeckSlide: 2
+```
+
+`speakerdeckSlide` is a positive, one-based slide number from the first
+`speakerdeckId`; it defaults to 1. Alternatively, set `headerImage.path` to an
+absolute image URL or a path relative to the site root (which requires `site_url`
+in the MkDocs configuration). `path` takes precedence over the Speaker Deck slide.
+The older top-level `ogImage` and `speakerdeckSlide` fields remain supported;
+`headerImage.path` takes precedence over `ogImage`, and either custom image
+takes precedence over a Speaker Deck slide.
 
 Set `status` in a talk or workshop's front matter to control its listing:
 

@@ -5,7 +5,8 @@ layout: talk
 template: talk.html
 category: talks
 type: talk
-headerImage: false
+headerImage:
+  speakerdeckSlide: 2
 tag:
   - ai
   - testing
@@ -16,6 +17,8 @@ tag:
   - quarkus
 author: oleg_nenashev
 sessionize: https://sessionize.com/s/onenashev/dairtagnan-and-three-mocketeers-for-easy-integrati/143314
+speakerdeckId: c5d4f45bb706415a80650b6552b24080
+speakerdeck: https://speakerdeck.com/onenashev/the-three-mocketeers-and-dairtagnan
 references:
   - name: "Sessionize abstract"
     url: "https://sessionize.com/s/onenashev/dairtagnan-and-three-mocketeers-for-easy-integrati/143314"

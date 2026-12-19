@@ -83,7 +83,7 @@ def _tag_cloud(items):
     return f'<p class="talk-tags talk-tag-cloud"><span class="talk-tags-label">Browse by tag:</span>{tags}</p>\n\n'
 
 
-def _render_item(path, meta, base):
+def _render_item(path, meta, base, site_url=""):
     title = html.escape(meta["title"])
     rel = path.relative_to(base).with_suffix("")
     slug = "/".join(quote(part) for part in rel.parts)
@@ -99,8 +99,18 @@ def _render_item(path, meta, base):
     )
     links = _link_html(meta)
     deck = _first(meta.get("speakerdeckId"))
-    image = meta.get("ogImage") or (
-        f"https://files.speakerdeck.com/presentations/{deck}/slide_0.jpg" if deck else None
+    header = meta.get("headerImage")
+    header = header if isinstance(header, dict) else {}
+    slide = header.get("speakerdeckSlide", meta.get("speakerdeckSlide", 1))
+    if type(slide) is not int or slide < 1:
+        raise ValueError(f"{path}: headerImage.speakerdeckSlide must be a positive integer")
+    image = header.get("path") or meta.get("ogImage")
+    if header.get("path") and not image.startswith(("https://", "http://")):
+        if not site_url:
+            raise ValueError(f"{path}: site_url is required for a relative header image path")
+        image = site_url.rstrip("/") + "/" + image.lstrip("/")
+    image = image or (
+        f"https://files.speakerdeck.com/presentations/{deck}/slide_{slide - 1}.jpg" if deck else None
     )
     image_url = html.escape(image, quote=True) if image else ""
     thumb = (
@@ -162,9 +172,9 @@ def _load(directory):
     return items
 
 
-def _render_list(items, base):
+def _render_list(items, base, site_url):
     rendered = '<ul class="talk-list">' + "".join(
-        _render_item(path, meta, base) for path, meta in items
+        _render_item(path, meta, base, site_url) for path, meta in items
     ) + "</ul>\n"
     if any(meta.get("status") == "collapsed" for _, meta in items):
         rendered += (
@@ -174,7 +184,7 @@ def _render_list(items, base):
     return rendered
 
 
-def _categorized_list(directory, categories_file, other_name):
+def _categorized_list(directory, categories_file, other_name, site_url):
     items = _load(directory)
     categories = yaml.safe_load(categories_file.read_text(encoding="utf-8")) or []
     matching_categories = sorted(categories, key=lambda category: category.get("match_priority", 0), reverse=True)
@@ -197,7 +207,7 @@ def _categorized_list(directory, categories_file, other_name):
         section = f"## {category['name']}\n\n"
         if category.get("note"):
             section += f"> {category['note']}\n\n"
-        section += _render_list(section_items, directory)
+        section += _render_list(section_items, directory, site_url)
         out.append(section)
     return "\n".join(out)
 
@@ -205,8 +215,8 @@ def _categorized_list(directory, categories_file, other_name):
 def define_env(env):
     @env.macro
     def workshops_list():
-        return _categorized_list(WORKSHOPS_DIR, WORKSHOP_CATEGORIES_FILE, "Other workshops")
+        return _categorized_list(WORKSHOPS_DIR, WORKSHOP_CATEGORIES_FILE, "Other workshops", env.conf.get("site_url"))
 
     @env.macro
     def talks_list():
-        return _categorized_list(TALKS_DIR, CATEGORIES_FILE, "Other talks")
+        return _categorized_list(TALKS_DIR, CATEGORIES_FILE, "Other talks", env.conf.get("site_url"))
