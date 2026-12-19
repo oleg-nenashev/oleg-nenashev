@@ -62,6 +62,12 @@ Each item appears in the matching category with the highest `match_priority`;
 ties use the order in the YAML file. Unmatched items appear under **Other talks**
 or **Other workshops**. Empty categories are omitted.
 
+On the talks and workshops lists, select multiple tags and open **+** to choose
+**All (AND)** or **Any (OR)**. The selection is shareable using repeated
+`tag` parameters, for example `?tag=jenkins&tag=wiremock` for all tags or
+`?tag=jenkins&tag=wiremock&match=any` for any tag. Existing single-tag links
+continue to work.
+
 ## Localization
 
 The default language of the website is English.

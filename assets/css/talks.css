@@ -104,8 +104,16 @@ button.talk-badge:hover,
     padding: 0.5em 1em;
 }
 
-.talk-filter[hidden] {
+.talk-filter-mode[hidden] {
     display: none;
+}
+
+.talk-filter-mode select {
+    background: var(--md-default-bg-color);
+    border: 1px solid var(--md-default-fg-color--light);
+    border-radius: 0.2rem;
+    color: var(--md-default-fg-color);
+    padding: 0.2em;
 }
 
 .talk-dialog {
